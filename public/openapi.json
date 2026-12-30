@@ -1,0 +1,467 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Hooklane",
+    "version": "0.1.0",
+    "description": "[Open the console](/) and copy your sandbox API key. Authorize with that key and publish an event. The sandbox accepts only its two local receivers. Self-hosted operators provision workspaces with an admin token. All timestamps are UTC. The raw JSON body is signed with HMAC-SHA256 over webhook-id.webhook-timestamp.body. Verify the signature and deduplicate by webhook-id."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/demo": {
+      "post": {
+        "summary": "Create a temporary sandbox",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "apiKey": "hl_…",
+                  "demo": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/workspaces": {
+      "post": {
+        "summary": "Provision a workspace with the admin key",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "apiKey": "hl_…",
+                  "demo": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/endpoints": {
+      "post": {
+        "summary": "Register an approved HTTPS endpoint",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "secret": "whsec_…"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "attempts": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "name": "Fulfilment",
+                "url": "https://hooks.example.org/orders",
+                "attempts": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/endpoints/{id}/{op}": {
+      "post": {
+        "summary": "Pause, resume or rotate. Fail and recover are sandbox-only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "op",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pause",
+                "resume",
+                "rotate",
+                "fail",
+                "recover"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "op": "pause"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "post": {
+        "summary": "Publish once to all registered endpoints",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "order-270-paid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "replayed": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object"
+                  }
+                }
+              },
+              "example": {
+                "type": "order.paid",
+                "data": {
+                  "order_id": "ord_270",
+                  "amount": 1250000,
+                  "currency": "NGN"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/deliveries": {
+      "get": {
+        "summary": "List endpoints and the latest 200 deliveries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "endpoints": [
+                    {
+                      "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                      "name": "Fulfilment"
+                    }
+                  ],
+                  "deliveries": [
+                    {
+                      "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                      "state": "retrying",
+                      "count": 1,
+                      "cycle": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/deliveries/{id}": {
+      "get": {
+        "summary": "Inspect a delivery, signed body and retry history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "state": "dead",
+                  "cycle": 0,
+                  "attempts": [
+                    {
+                      "status": 503,
+                      "number": 3,
+                      "cycle": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/v1/deliveries/{id}/replay": {
+      "post": {
+        "summary": "Replay a dead letter using the current cycle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "id": "14767689-6339-49f5-b98b-42ae20830bb3",
+                  "cycle": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "API key missing or invalid"
+          },
+          "403": {
+            "description": "Operation unavailable for this workspace"
+          },
+          "409": {
+            "description": "Conflicting payload or stale state"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycle": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "cycle": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

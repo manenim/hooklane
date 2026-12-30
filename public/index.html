@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hooklane — Webhook deliveries</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <strong class="brand"><i></i>Hooklane</strong
+        ><span id="workspace">Workspace</span>
+        <nav>
+          <a href="/docs">API docs ↗</a><button id="access">API key</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <h1>Deliveries</h1>
+        <div class="actions">
+          <button id="destinations">Endpoints</button
+          ><button id="send" class="primary">Send event</button>
+        </div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div id="summary"></div>
+      <div class="tools">
+        <div id="filters"></div>
+        <input
+          type="search"
+          aria-label="Search deliveries"
+          id="search"
+          placeholder="Search event, endpoint or ID"
+        />
+      </div>
+      <div class="content">
+        <section aria-label="Delivery list" id="queue"></section>
+        <aside id="detail" aria-label="Delivery details">
+          <p>Loading deliveries…</p>
+        </aside>
+      </div>
+      <footer>
+        <span id="note"></span><a href="/openapi.json">OpenAPI JSON</a>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="heading">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <form id="form">
+        <div id="fields"></div>
+        <p id="message" role="alert"></p>
+        <button class="primary" id="submit">Send</button>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+.env*
+.local-pg/
+node_modules/
+dist/
+*.log
+*.zip
